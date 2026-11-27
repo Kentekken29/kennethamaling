@@ -9,24 +9,113 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-.btn-brutal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 3px solid var(--color-charcoal);
-  background-color: var(--color-tomato);
-  color: var(--color-cream);
-  font-weight: 800;
-  box-shadow: 4px 4px 0 var(--color-charcoal);
+:root {
+  --base: #e3e8f0;
+  --second: #34425f;
+  --accent: #f0623d;
+  --muted: #5e6b87;
+  --light: #ffffff;
+  --dark: #b8c0d0;
+}
+
+.dark {
+  --base: #242833;
+  --second: #c9d3ea;
+  --accent: #ff8a65;
+  --muted: #98a3be;
+  --light: #2f3441;
+  --dark: #181b23;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--base);
+  color: var(--second);
+}
+
+.raised {
+  background: var(--base);
+  box-shadow: 8px 8px 16px var(--dark), -8px -8px 16px var(--light);
+}
+
+.pressed {
+  background: var(--base);
+  box-shadow: inset 6px 6px 12px var(--dark), inset -6px -6px 12px var(--light);
+}
+
+.card {
+  background: var(--base);
+  box-shadow: 8px 8px 16px var(--dark), -8px -8px 16px var(--light);
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+}
+
+.btn {
+  background: var(--base);
+  box-shadow: 5px 5px 10px var(--dark), -5px -5px 10px var(--light);
+  border-radius: 9999px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 
-.btn-brutal:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--color-charcoal);
+.btn:hover {
+  color: var(--accent);
 }
 
-.btn-brutal:focus-visible {
-  outline: 3px solid var(--color-basil);
+.btn:active {
+  box-shadow: inset 4px 4px 8px var(--dark), inset -4px -4px 8px var(--light);
+}
+
+.btn:focus-visible,
+.cta:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+.cta {
+  display: inline-block;
+  padding: 0.8rem 1.6rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 6px 6px 12px var(--dark), -6px -6px 12px var(--light);
+}
+
+.label {
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+#scroll-progress {
+  height: 5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.contact-input {
+  width: 100%;
+  border-radius: 1rem;
+  padding: 0.8rem 1rem;
+  background: var(--base);
+  color: var(--second);
+  box-shadow: inset 4px 4px 8px var(--dark), inset -4px -4px 8px var(--light);
+  outline: none;
+}
+
+.contact-input:focus {
+  outline: 2px solid var(--accent);
 }

@@ -1,46 +1,36 @@
----
-// Header.astro
----
+<header class="sticky top-4 z-40 px-4 md:px-0">
+  <nav class="raised mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 rounded-full px-6 py-3">
+    <a href="#home" class="text-lg font-bold md:text-xl">@Kentekken</a>
 
-<header class="sticky top-0 z-40 border-b-4 border-charcoal bg-cream/95 backdrop-blur dark:border-cream dark:bg-charcoal/95">
-  <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-8">
-
-    <a href="#hero" class="font-display text-2xl font-black tracking-tight md:text-3xl">
-      🍕 Pizzaria
-    </a>
-
-    <ul class="hidden gap-6 text-sm font-bold md:flex">
-      <li><a href="#about"    class="hover:text-tomato dark:hover:text-tomato">About</a></li>
-      <li><a href="#services" class="hover:text-tomato dark:hover:text-tomato">Services</a></li>
-      <li><a href="#menu"     class="hover:text-tomato dark:hover:text-tomato">Menu</a></li>
-      <li><a href="#contact"  class="hover:text-tomato dark:hover:text-tomato">Contact</a></li>
+    <ul class="hidden gap-2 text-sm font-bold md:flex">
+      <li><a href="#home" class="btn">Home</a></li>
+      <li><a href="#about" class="btn">About</a></li>
+      <li><a href="#contact" class="btn">Contact</a></li>
     </ul>
 
-    <div class="flex items-center gap-2">
-      <button id="replay-intro" class="btn-brutal !px-3 !py-1.5 text-xs md:text-sm" type="button" aria-label="Replay introduction">
-        Replay
-      </button>
-      <button id="theme-toggle" class="btn-brutal !px-3 !py-1.5 text-xs md:text-sm" type="button" aria-label="Toggle dark mode">
-        🌙
-      </button>
-    </div>
-
+    <button id="theme-toggle" class="btn" type="button" aria-label="Toggle dark mode">Light Mode</button>
   </nav>
 </header>
 
 <script>
-
   const root = document.documentElement;
   const themeToggle = document.getElementById("theme-toggle");
 
-  // Check if dark mode was previously enabled
-  if (localStorage.getItem("pizzaria-theme") === "dark") {
+  const savedTheme = localStorage.getItem("kenneth-theme");
+  if (savedTheme === "light") {
+    root.classList.remove("dark");
+  } else {
     root.classList.add("dark");
   }
 
-  // Toggle dark mode on button click
+  if (themeToggle) {
+    themeToggle.textContent = root.classList.contains("dark") ? "Light Mode" : "Dark Mode";
+  }
+
   themeToggle?.addEventListener("click", () => {
     root.classList.toggle("dark");
-    localStorage.setItem("pizzaria-theme", root.classList.contains("dark") ? "dark" : "light");
+    const isDark = root.classList.contains("dark");
+    localStorage.setItem("kenneth-theme", isDark ? "dark" : "light");
+    themeToggle.textContent = isDark ? "Light Mode" : "Dark Mode";
   });
 </script>
