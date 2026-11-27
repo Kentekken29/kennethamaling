@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout>
+  <main class="mx-auto max-w-4xl px-6 py-20">
+    <section class="card">
+      <h1 class="text-3xl font-bold">Message not sent</h1>
+      <p class="muted mt-4">
+        Resend rejected the message. Without a verified sender domain, the test sender can only deliver to the email
+        address on your Resend account. Set CONTACT_TO_EMAIL to that address, or verify a domain and configure
+        CONTACT_FROM_EMAIL to send to other recipients. Also check that your API key is active.
+      </p>
+      <a class="cta mt-8" href="/#contact">Back to contact</a>
+    </section>
+  </main>
+</BaseLayout>

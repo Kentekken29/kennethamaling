@@ -1,0 +1,62 @@
+<section id="contact" class="card mx-auto mb-12 max-w-4xl">
+  <div class="mx-6">
+    <h2 class="text-2xl font-bold">Let's build together!</h2>
+    <p class="muted mt-2 mb-6 text-sm">Send me a message for sports, school, or collaboration.</p>
+    <form id="contact-form" action="/api/contact" method="POST" class="flex flex-col gap-4 text-left">
+      <div class="absolute -left-[9999px]" aria-hidden="true">
+        <label for="website">Leave this field empty</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <label for="name">Name</label>
+      <input class="contact-input" type="text" id="name" name="name" maxlength="100" autocomplete="name" required />
+      <label for="email">Email</label>
+      <input class="contact-input" type="email" id="email" name="email" maxlength="254" autocomplete="email" required />
+      <label for="message">Message</label>
+      <textarea class="contact-input" name="message" id="message" rows="5" maxlength="2000" required></textarea>
+      <button id="contact-submit" type="submit" class="cta mt-2 text-center">Send Message</button>
+      <p id="contact-status" class="muted text-sm" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector("#contact-form");
+  const status = document.querySelector("#contact-status");
+  const submitButton = document.querySelector("#contact-submit");
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!(form instanceof HTMLFormElement) || !(status instanceof HTMLElement) || !(submitButton instanceof HTMLButtonElement)) {
+      return;
+    }
+
+    const originalButtonText = submitButton.textContent;
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending...";
+    status.textContent = "";
+
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || "Your message could not be sent. Please try again.");
+      }
+
+      status.textContent = result.message;
+      form.reset();
+    } catch (error) {
+      status.textContent = error instanceof Error
+        ? error.message
+        : "Your message could not be sent. Please try again.";
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = originalButtonText;
+    }
+  });
+</script>
