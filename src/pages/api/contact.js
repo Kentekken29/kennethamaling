@@ -7,47 +7,113 @@ import {
 
 export const prerender = false;
 
-function respond(request, message, status, destination) {
-    if (request.headers.get("accept")?.includes("application/json")) {
-        return Response.json({ message }, { status });
-    }
-
-    return Response.redirect(new URL(destination, request.url), 303);
+function jsonResponse(status, body) {
+    return Response.json(body, { status });
 }
 
-function getTextField(formData, name) {
-    const value = formData.get(name);
-    return typeof value === "string" ? value.trim() : "";
+function contactResponse(request, status, body, destination) {
+    if (request.headers.get("accept")?.includes("text/html")) {
+        return Response.redirect(new URL(destination, request.url), 303);
+    }
+
+    return jsonResponse(status, body);
+}
+
+function isRecord(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function escapeHtml(value) {
-    return value
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
+    return value.replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;",
+    })[character]);
 }
 
 export async function POST({ request }) {
-    let formData;
-    try {
-        formData = await request.formData();
-    } catch {
-        return respond(request, "Please submit the contact form and try again.", 400, "/error");
+    const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
+    let payload;
+
+    if (contentType === "application/json") {
+        try {
+            payload = await request.json();
+        } catch {
+            return contactResponse(
+                request,
+                400,
+                { success: false, message: "Please submit valid contact details." },
+                "/error",
+            );
+        }
+    } else if (
+        contentType === "application/x-www-form-urlencoded"
+        || contentType === "multipart/form-data"
+    ) {
+        try {
+            const formData = await request.formData();
+            payload = {
+                name: formData.get("name"),
+                email: formData.get("email"),
+                message: formData.get("message"),
+                website: formData.get("website"),
+            };
+        } catch {
+            return contactResponse(
+                request,
+                400,
+                { success: false, message: "Please submit valid contact details." },
+                "/error",
+            );
+        }
+    } else {
+        return contactResponse(
+            request,
+            415,
+            { success: false, message: "This form format is not supported." },
+            "/error",
+        );
     }
 
-    if (getTextField(formData, "website")) {
-        return respond(request, "Thanks for reaching out.", 200, "/thanks");
+    if (!isRecord(payload)) {
+        return contactResponse(
+            request,
+            400,
+            { success: false, message: "Please submit valid contact details." },
+            "/error",
+        );
     }
 
-    const name = getTextField(formData, "name");
-    const email = getTextField(formData, "email");
-    const message = getTextField(formData, "message");
-    const emailLooksValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const name = typeof payload.name === "string" ? payload.name.trim() : "";
+    const email = typeof payload.email === "string" ? payload.email.trim() : "";
+    const message = typeof payload.message === "string" ? payload.message.trim() : "";
+    const website = typeof payload.website === "string" ? payload.website.trim() : "";
 
-    if (!name || name.length > 100 || !emailLooksValid || email.length > 254 || !message || message.length > 2000) {
-        return respond(request, "Please check your name, email, and message, then try again.", 400, "/error");
+    if (website) {
+        return contactResponse(
+            request,
+            200,
+            { success: true, message: "Thanks for reaching out." },
+            "/thanks",
+        );
+    }
+
+    if (
+        !name
+        || name.length > 120
+        || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        || email.length > 254
+        || !message
+        || message.length > 5000
+    ) {
+        return contactResponse(
+            request,
+            400,
+            { success: false, message: "Please enter a valid name, email, and message." },
+            "/error",
+        );
     }
 
     const missingConfiguration = [
@@ -57,21 +123,20 @@ export async function POST({ request }) {
 
     if (missingConfiguration.length > 0) {
         console.error(`Contact form configuration is missing: ${missingConfiguration.join(", ")}.`);
-        return respond(
+        return contactResponse(
             request,
-            "Email isn't fully configured. Set RESEND_API_KEY and CONTACT_TO_EMAIL.",
             503,
+            { success: false, message: "The contact form is not configured yet." },
             "/error",
         );
     }
 
-    // Use this sender for testing; production should configure a verified domain sender.
-    const fromEmail = CONTACT_FROM_EMAIL || "onboarding@resend.dev";
+    const fromEmail = CONTACT_FROM_EMAIL || "Website Contact <onboarding@resend.dev>";
     const subjectName = name.replace(/[\r\n]+/g, " ");
     const safeName = escapeHtml(name);
     const safeUpperName = escapeHtml(name.toUpperCase());
     const safeEmail = escapeHtml(email);
-    const safeMessage = escapeHtml(message);
+    const safeMessage = escapeHtml(message).replace(/\r\n|\r|\n/g, "<br>");
     const html = `<!doctype html>
 <html lang="en">
   <body style="margin:0;padding:24px 12px;background-color:#181b23;color:#c9d3ea;font-family:Arial,Helvetica,sans-serif;">
@@ -104,31 +169,44 @@ export async function POST({ request }) {
     </table>
   </body>
 </html>`;
-    const resend = new Resend(RESEND_API_KEY);
-    let result;
+
     try {
-        result = await resend.emails.send({
-            from: `Website Contact <${fromEmail}>`,
+        const resend = new Resend(RESEND_API_KEY);
+        const { error } = await resend.emails.send({
+            from: fromEmail,
             to: CONTACT_TO_EMAIL,
             replyTo: email,
             subject: `New website contact message from ${subjectName}`,
             text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
             html,
         });
-    } catch (error) {
-        console.error("Resend request failed:", error);
-        return respond(request, "Your message could not be sent right now. Please try again later.", 502, "/error");
-    }
 
-    if (result.error) {
-        console.error("Resend failed to send the contact message:", result.error);
-        return respond(
+        if (error) {
+            console.error("Resend rejected a contact form submission:", error);
+            return contactResponse(
+                request,
+                502,
+                {
+                    success: false,
+                    message: "Resend rejected the email. Check that your sender address or domain is verified.",
+                },
+                "/error",
+            );
+        }
+    } catch (error) {
+        console.error("Resend failed to send a contact form submission:", error);
+        return contactResponse(
             request,
-            "Resend couldn't deliver this message. Check that your sender domain is verified and the recipient is allowed.",
             502,
+            { success: false, message: "Could not connect to Resend. Check your API key and server connection." },
             "/error",
         );
     }
 
-    return respond(request, "Thanks for reaching out! Your message has been sent.", 200, "/thanks");
+    return contactResponse(
+        request,
+        200,
+        { success: true, message: "Thanks! Your message was sent successfully." },
+        "/thanks",
+    );
 }

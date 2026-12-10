@@ -9,7 +9,7 @@
       </div>
       <label class="flex flex-col gap-1.5" for="name">
         Name
-        <input class="contact-input" type="text" id="name" name="name" maxlength="100" autocomplete="name" required />
+        <input class="contact-input" type="text" id="name" name="name" maxlength="120" autocomplete="name" required />
       </label>
       <label class="flex flex-col gap-1.5" for="email">
         Email
@@ -17,7 +17,7 @@
       </label>
       <label class="flex flex-col gap-1.5 sm:col-span-2" for="message">
         Message
-        <textarea class="contact-input" name="message" id="message" rows="4" maxlength="2000" required></textarea>
+        <textarea class="contact-input" name="message" id="message" rows="4" maxlength="5000" required></textarea>
       </label>
       <button id="contact-submit" type="submit" class="cta mt-1 w-full text-center sm:col-span-2">Send Message</button>
       <p id="contact-status" class="muted min-h-5 text-sm sm:col-span-2" role="status" aria-live="polite"></p>
@@ -50,8 +50,11 @@
       });
       const result = await response.json();
 
-      if (!response.ok) {
-        throw new Error(result.message || "Your message could not be sent. Please try again.");
+      if (!response.ok || result?.success !== true) {
+        const errorMessage = typeof result?.message === "string"
+          ? result.message
+          : "Your message could not be sent. Please try again.";
+        throw new Error(errorMessage);
       }
 
       form.reset();
