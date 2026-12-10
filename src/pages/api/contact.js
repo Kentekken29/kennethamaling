@@ -3,6 +3,7 @@ import {
     CONTACT_FROM_EMAIL,
     CONTACT_TO_EMAIL,
     RESEND_API_KEY,
+    RESEND_FROM_EMAIL,
 } from "astro:env/server";
 
 export const prerender = false;
@@ -131,7 +132,6 @@ export async function POST({ request }) {
         );
     }
 
-    const fromEmail = CONTACT_FROM_EMAIL || "Website Contact <onboarding@resend.dev>";
     const subjectName = name.replace(/[\r\n]+/g, " ");
     const safeName = escapeHtml(name);
     const safeUpperName = escapeHtml(name.toUpperCase());
@@ -173,7 +173,7 @@ export async function POST({ request }) {
     try {
         const resend = new Resend(RESEND_API_KEY);
         const { error } = await resend.emails.send({
-            from: fromEmail,
+            from: RESEND_FROM_EMAIL || "Website Contact <onboarding@resend.dev>",
             to: CONTACT_TO_EMAIL,
             replyTo: email,
             subject: `New website contact message from ${subjectName}`,
