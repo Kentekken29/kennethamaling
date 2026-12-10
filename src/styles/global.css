@@ -109,11 +109,15 @@ textarea:focus-visible {
 .contact-input {
   width: 100%;
   border-radius: 1rem;
-  padding: 0.8rem 1rem;
+  padding: 0.65rem 0.9rem;
   background: var(--base);
   color: var(--second);
   box-shadow: inset 4px 4px 8px var(--dark), inset -4px -4px 8px var(--light);
   outline: none;
+}
+
+textarea.contact-input {
+  resize: none;
 }
 
 .contact-input:focus {

@@ -1,20 +1,26 @@
-<section id="contact" class="card mx-auto mb-12 max-w-4xl">
-  <div class="mx-6">
+<section id="contact" class="card mx-4 mb-10 max-w-3xl md:mx-auto">
+  <div class="md:mx-2">
     <h2 class="text-2xl font-bold">Let's build together!</h2>
-    <p class="muted mt-2 mb-6 text-sm">Send me a message for sports, school, or collaboration.</p>
-    <form id="contact-form" action="/api/contact" method="POST" class="flex flex-col gap-4 text-left">
+    <p class="muted mt-2 mb-5 text-sm">Send me a message for sports, school, or collaboration.</p>
+    <form id="contact-form" action="/api/contact" method="POST" class="grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
       <div class="absolute -left-[9999px]" aria-hidden="true">
         <label for="website">Leave this field empty</label>
         <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
       </div>
-      <label for="name">Name</label>
-      <input class="contact-input" type="text" id="name" name="name" maxlength="100" autocomplete="name" required />
-      <label for="email">Email</label>
-      <input class="contact-input" type="email" id="email" name="email" maxlength="254" autocomplete="email" required />
-      <label for="message">Message</label>
-      <textarea class="contact-input" name="message" id="message" rows="5" maxlength="2000" required></textarea>
-      <button id="contact-submit" type="submit" class="cta mt-2 text-center">Send Message</button>
-      <p id="contact-status" class="muted text-sm" role="status" aria-live="polite"></p>
+      <label class="flex flex-col gap-1.5" for="name">
+        Name
+        <input class="contact-input" type="text" id="name" name="name" maxlength="100" autocomplete="name" required />
+      </label>
+      <label class="flex flex-col gap-1.5" for="email">
+        Email
+        <input class="contact-input" type="email" id="email" name="email" maxlength="254" autocomplete="email" required />
+      </label>
+      <label class="flex flex-col gap-1.5 sm:col-span-2" for="message">
+        Message
+        <textarea class="contact-input" name="message" id="message" rows="4" maxlength="2000" required></textarea>
+      </label>
+      <button id="contact-submit" type="submit" class="cta mt-1 w-full text-center sm:col-span-2">Send Message</button>
+      <p id="contact-status" class="muted min-h-5 text-sm sm:col-span-2" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
@@ -48,8 +54,8 @@
         throw new Error(result.message || "Your message could not be sent. Please try again.");
       }
 
-      status.textContent = result.message;
       form.reset();
+      window.location.assign("/thanks");
     } catch (error) {
       status.textContent = error instanceof Error
         ? error.message

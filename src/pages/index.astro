@@ -1,14 +1,20 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "./index/section/Hero.astro";
-import About from "./index/section/About.astro";
+import Hero from "../sections/hero.astro";
+import FAQ from "../sections/faq.astro";
+import Process from "../sections/process.astro";
+import Services from "../sections/services.astro";
+import About from "../sections/about.astro";
 import Projects from "./index/section/Projects.astro";
-import Contact from "./index/section/Contact.astro";
+import Contact from "../sections/contact.astro";
 ---
 
 <BaseLayout>
   <Hero />
   <About />
   <Projects />
+  <Process />
+  <Services />
+  <FAQ />
   <Contact />
 </BaseLayout>

@@ -2,12 +2,37 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout>
-  <main class="mx-auto max-w-4xl px-6 py-20">
-    <section class="card">
-      <h1 class="text-3xl font-bold">Thanks for reaching out!</h1>
-      <p class="muted mt-4">Your message has been sent. I’ll get back to you soon.</p>
+<BaseLayout hideHeader>
+  <main class="flex min-h-screen items-center justify-center px-4 py-10">
+    <section class="thank-you-card w-full max-w-4xl px-6 py-14 text-center sm:px-12 sm:py-20" aria-labelledby="thanks-title">
+      <div class="success-icon mx-auto mb-7 grid h-20 w-20 place-items-center rounded-full" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="h-10 w-10" fill="none">
+          <path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <p class="label mb-4 font-bold tracking-[0.16em]">MESSAGE SENT</p>
+      <h1 id="thanks-title" class="text-4xl font-bold sm:text-6xl">Thank you!</h1>
+      <p class="muted mx-auto mt-5 max-w-xl text-base leading-7 sm:text-lg">
+        Your message was sent successfully. I’ll get back to you soon.
+      </p>
       <a class="cta mt-8" href="/">Back to home</a>
     </section>
   </main>
 </BaseLayout>
+
+<style>
+  .thank-you-card {
+    border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+    border-radius: 2rem;
+    background:
+      radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 68%),
+      var(--base);
+    box-shadow: 12px 12px 28px var(--dark), -8px -8px 24px var(--light);
+  }
+
+  .success-icon {
+    color: var(--accent);
+    background: var(--base);
+    box-shadow: inset 5px 5px 10px var(--dark), inset -5px -5px 10px var(--light);
+  }
+</style>

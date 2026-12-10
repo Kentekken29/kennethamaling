@@ -1,8 +1,13 @@
 ---
 import "../styles/global.css";
 
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
+import Header from "./Header.astro";
+
+interface Props {
+	hideHeader?: boolean;
+}
+
+const { hideHeader = false } = Astro.props;
 
 ---
 
@@ -17,9 +22,8 @@ import Footer from "../components/Footer.astro";
 	</head>
 	<body class="min-h-screen">
 		<div id="scroll-progress" class="fixed inset-x-0 top-0 z-50 h-1 origin-left" aria-hidden="true"></div>
-		<Header />
+		{!hideHeader && <Header />}
 		<slot />
-		<Footer />
 	</body>
 	<script src="../scripts/animation.js"></script>
 </html>
